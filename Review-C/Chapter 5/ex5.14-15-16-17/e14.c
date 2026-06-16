@@ -1,0 +1,186 @@
+// Exercise 5-14
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAXLINES 5000
+#define MAXLEN   1000
+
+char *lineptr[MAXLINES];
+
+/* flags */
+int numeric = 0;
+int reverse = 0;
+
+/* ================= getline ================= */
+
+int my_getline(char *s, int lim)
+{
+    int c;
+    char *start = s;
+
+    while (--lim > 0 &&
+           (c = getchar()) != EOF &&
+           c != '\n') {
+
+        *s++ = c;
+    }
+
+    if (c == '\n')
+        *s++ = c;
+
+    *s = '\0';
+
+    return s - start;
+}
+
+/* ================= readlines ================= */
+
+int readlines(char *lineptr[], int maxlines)
+{
+    int len;
+    int nlines = 0;
+
+    char line[MAXLEN];
+
+    while ((len = my_getline(line, MAXLEN)) > 0) {
+
+        if (nlines >= maxlines)
+            return -1;
+
+        line[len - 1] = '\0';
+
+        lineptr[nlines] = malloc(strlen(line) + 1);
+
+        if (lineptr[nlines] == NULL)
+            return -1;
+
+        strcpy(lineptr[nlines], line);
+
+        nlines++;
+    }
+
+    return nlines;
+}
+
+/* ================= writelines ================= */
+
+void writelines(char *lineptr[], int nlines, int reverse)
+{
+    int i;
+
+    if (!reverse) {
+
+        for (i = 0; i < nlines; i++)
+            printf("%s\n", lineptr[i]);
+
+    } else {
+
+        for (i = nlines - 1; i >= 0; i--)
+            printf("%s\n", lineptr[i]);
+    }
+}
+
+/* ================= numcmp ================= */
+
+int numcmp(const char *s1, const char *s2)
+{
+    double v1, v2;
+
+    v1 = atof(s1);
+    v2 = atof(s2);
+
+    if (v1 < v2)
+        return -1;
+    else if (v1 > v2)
+        return 1;
+    else
+        return 0;
+}
+
+/* ================= swap ================= */
+
+void swap(char *v[], int i, int j)
+{
+    char *temp;
+
+    temp = v[i];
+    v[i] = v[j];
+    v[j] = temp;
+}
+
+/* ================= qsort ================= */
+
+void my_qsort(char *v[], int left, int right,
+              int (*comp)(const char *, const char *))
+{
+    int i, last;
+
+    if (left >= right)
+        return;
+
+    swap(v, left, (left + right) / 2);
+
+    last = left;
+
+    for (i = left + 1; i <= right; i++) {
+
+        if ((*comp)(v[i], v[left]) < 0)
+            swap(v, ++last, i);
+    }
+
+    swap(v, left, last);
+
+    my_qsort(v, left, last - 1, comp);
+    my_qsort(v, last + 1, right, comp);
+}
+
+/* ================= main ================= */
+
+int main(int argc, char *argv[])
+{
+    int nlines;
+    int i;
+
+    /* parse flags */
+    for (i = 1; i < argc; i++) {
+
+        if (strcmp(argv[i], "-n") == 0)
+            numeric = 1;
+
+        else if (strcmp(argv[i], "-r") == 0)
+            reverse = 1;
+
+        else {
+            printf("Unknown option: %s\n", argv[i]);
+            return 1;
+        }
+    }
+
+    printf("Enter lines (Ctrl+D to stop):\n\n");
+
+    nlines = readlines(lineptr, MAXLINES);
+
+    if (nlines < 0) {
+        printf("Input too big\n");
+        return 1;
+    }
+
+    my_qsort(
+        lineptr,
+        0,
+        nlines - 1,
+        numeric ? numcmp : strcmp
+    );
+
+    printf("\n=== Sorted Output ===\n\n");
+
+    writelines(lineptr, nlines, reverse);
+
+    /* free memory */
+    for (i = 0; i < nlines; i++)
+        free(lineptr[i]);
+
+    return 0;
+}
