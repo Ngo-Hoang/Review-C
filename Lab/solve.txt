@@ -1,0 +1,31 @@
+1. xor
+x ^ y = (x & ~y) | (~x & y)
+A | B = ~(~A & ~B)
+2. tmin
+min = (1 << n bit)
+max = ~(1 << n bit)
+3. istmax
+logic operator: !
+!0 = 1; 
+!5 = !-5 = (khac 0) = 0
+4. allOddBits
+a == b ? <=> !(a^b)
+5. neg 
+1 -> -1 
+<=> ~(0001)+1 
+6. isAsciiDigit
+0x30 <= x <= 0x39
+<=> (x - 0x30) >= 0 (nhan biet qua bit dau cao nhat) va (0x39-x) >=0 (nhan biet qua bit dau cao nhat) 
+7.condition
+tao duoc mask 0xffffffff va 0x00000000 thong qua toan tu logic
+(opt1 & mask) | (opt2 & ~mask)
+8. isLessOrEqual
+kiem tra bit dau, am luon be hon duong
+neu ca 2 cung dau xet them dieu kien hieu hai so
+9. logicalNeg
+0 bieu dien bit dao hay tuan deu co bit dau bang 0
+cac so khac 0 khi bieu dien gia tri tuong duong am hay duong khi or lai deu co bit dau bang 1
+10. howManyBits
+lay bit dau cua x roi xor voi gia tri x de gia tri x luon duong
+chia bit thanh nhieu phan (16 8 4 2 1)
+11. 
